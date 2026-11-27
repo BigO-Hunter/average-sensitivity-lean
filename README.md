@@ -1,12 +1,94 @@
-> **BigO-Hunter working fork** of [Anchen-AI4Math/average-sensitivity-lean](https://github.com/Anchen-AI4Math/average-sensitivity-lean). The org **sharpened the bound to AS ≤ (18807273/5000000)·d·√n = 3.7614546·d·√n** (upstream: 1881/500 = 3.762), machine-verified end to end. See "Org improvements" below. The upstream README body is retained unchanged as provenance; this copy's LICENSE is the Copy-Free/Stays-Free (CFSF) License — see [LICENSE](LICENSE) ([github.com/darkhipo/cfsf](https://github.com/darkhipo/cfsf)) (upstream's own Apache-2.0 remains as published — see [NOTICE](NOTICE.md)).
+# Average sensitivity — Lean-verified AS ≤ (90295/28292)·d·√n
 
-## Org improvements (this fork)
+A Lean 4 proof that every real polynomial threshold function on the uniform sign
+cube has average sensitivity at most **(90295/28292)·d·√n ≈ 3.191539·d·√n**
+(`n ≥ 1` variables, total degree `d ≥ 1`, convention `sign(0) = 1`).
+Kernel-checked with standard axioms only: `propext`, `Classical.choice`, `Quot.sound`.
 
-- **Sharpened universal coefficient: 3.7614546** (`18807273/5000000`), commit `9602aafd` (2026-10-25, "charged coupling + sharp tail"). The charged finite coupling (`AverageSensitivity/RefinedCoupling.lean`) charges the `a²` slack only to the charged mass, killing the small-n wall; `AverageSensitivity/MADMonotone.lean` carries the sharp-tail monotonicity machinery. Kernel-checked, standard axioms only.
-- **Exported board candidate:** [`Submission.lean`](Submission.lean) now exports `Race.bound : BigOSpeedrun.AverageSensitivity.Bound (18807273/5000000 : ℚ)` (the upstream body below describes the original `1881/500` candidate; regenerate with `python prepare_bigo.py`).
-- **Status:** working fork / active improvement lane for the average-sensitivity board. Pins: Lean **4.33.1**, Mathlib **0df444a3** (upstream's pins — distinct from the campaign's v4.34.1/d13f23b7 family).
-- **Next steps:** upstream the sharpening to Anchen-AI4Math; bind the receipt to the board row (trusted-statement route: bigospeedrun/verifier PR #15, maintainer review pending).
-- **Reproduction:** `lake update && lake exe cache get && lake build` (details in the upstream body below).
+> **BigO-Hunter working fork** of
+> [Anchen-AI4Math/average-sensitivity-lean](https://github.com/Anchen-AI4Math/average-sensitivity-lean).
+> This copy's LICENSE is the Copy-Free/Stays-Free (CFSF) License — see [LICENSE](LICENSE)
+> ([github.com/darkhipo/cfsf](https://github.com/darkhipo/cfsf)); upstream's Apache-2.0
+> attribution remains as published — see [NOTICE](NOTICE). The upstream README body is
+> retained unchanged below as provenance (it describes the original 3.762 result,
+> not this fork's current bound).
+
+## Board status — swarm lead
+
+The [Big O Speedrun](https://bigospeedrun.com) board credits MultiAgency/darkhipo with
+**AS(f) ≤ 3.191539·d·√n — Nov 22, 2026, Lean Verified** (board state fetched 2026-11-26).
+The exact coefficient is `90295/28292 = 3.19153824…`; `3.191539` is the board's round-up
+display. `main` exports this bound: [`Submission.lean`](Submission.lean) →
+`Race.bound : BigOSpeedrun.AverageSensitivity.Bound (90295/28292 : ℚ)`.
+
+## The bound
+
+Final theorem: `AverageSensitivity.AS_bound_90295_28292` — for arbitrary
+`p : MvPolynomial (Fin n) ℝ` with `p.totalDegree ≤ d` (no multilinearity hypothesis;
+`multilinearize` removes it):
+
+```lean
+averageSensitivity (polynomialThreshold p) ≤ (90295/28292)·d·√n
+```
+
+Proof chain:
+
+```text
+AS(f) ≤ 8·d·mad n·(n+d)/(n+2d) ≤ (8/√(2π))·d·√n < (90295/28292)·d·√n
+```
+
+- **Coupling/block factor** — finite-range compensated coupling
+  (`AverageSensitivity/RefinedCoupling.lean`, `BlockRefinement.lean`).
+- **Wallis absorption** — `mad n·(n+d)/(n+2d) ≤ √n/√(2π)`
+  (`WallisMAD.lean`, `WallisAssembly.lean`).
+- **Rational certificate** — `8/√(2π) < 90295/28292` from Mathlib's `Real.pi_gt_d20`
+  (`π > 3.14159265358979323846`); exact integer check
+  `64·28292²·10²⁰ < 2·314159265358979323846·90295²`.
+
+`90295/28292` is a continued-fraction convergent of the chain's true constant
+`8/√(2π) = 3.1915382432…`; remaining slack ≈ 8.2×10⁻¹⁰. **The tuning avenue is closed —
+only a new proof method can lower the constant further.**
+
+## Contents
+
+- `AverageSensitivity/` — the proof modules (RefinedCoupling, BlockRefinement, WallisMAD,
+  WallisAssembly, MADMonotone, Multilinearization, ChargeMass, ConstantExtraction, …).
+- `OAI/` — vendored OpenAI Gotsman–Linial construction (Apache-2.0; see [NOTICE](NOTICE)).
+- `Definitions/`, `Platform/` — platform problem interface and the parameterized Big O
+  statement (`Platform/bigo_Statement.lean`; no numeric estimate assumed there).
+- `Submission.lean` — standalone board candidate exporting `Race.bound`; regenerate with
+  `python prepare_bigo.py`; SHA-256 recorded in `Verification/bigo_candidate.json`.
+- `AxiomAudit.lean` — `#print axioms` checks for the final theorems.
+- `.github/workflows/lean.yml` — CI: `lake build` + axiom audit + standalone candidate check.
+
+## Reproduce
+
+Pins **Lean 4.33.1** and **Mathlib `0df444a3`** (see `lean-toolchain`, `lakefile.toml`).
+
+```bash
+lake update
+lake exe cache get
+lake build
+lake env lean AxiomAudit.lean
+lake env lean -DautoImplicit=false Submission.lean
+```
+
+CI runs exactly this on every push to `main` (mathlib cache, `LEAN_NUM_THREADS=2`).
+Branch verification receipt: run
+[46056825195](https://github.com/BigO-Hunter/average-sensitivity-lean/actions/runs/46056825195)
+— success on `a63c7b67` (`sharpen-90295-28292`), merged into `main` at `288cd4d`.
+
+## Next steps
+
+1. A lower constant requires a new proof method (tuning slack ≈ 8.2×10⁻¹⁰ is exhausted).
+2. Board receipt: the trusted-statement route
+   ([bigospeedrun/verifier PR #15](https://github.com/bigospeedrun/verifier/pull/15))
+   awaits maintainer review; bind the issued receipt to the board row.
+3. Upstream the sharpening to Anchen-AI4Math.
+
+---
+
+## Upstream README (provenance — the original 3.762 result)
 
 # Average sensitivity: a Lean proof with coefficient 3.762
 
