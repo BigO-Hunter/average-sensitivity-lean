@@ -1,4 +1,12 @@
-> **BigO-Hunter fork notice.** The org's reference copy of [Anchen-AI4Math/average-sensitivity-lean](https://github.com/Anchen-AI4Math/average-sensitivity-lean) — the Lean proof of AS ≤ (1881/500)·d·√n, kept for study and reruns in the average-sensitivity board lane. Upstream's README below is unchanged; the org stamps this copy's LICENSE with the Copy-Free/Stays-Free (CFSF) License — see [LICENSE](LICENSE) ([github.com/darkhipo/cfsf](https://github.com/darkhipo/cfsf)) (upstream's own Apache-2.0 remains as published — see [NOTICE](NOTICE.md)).
+> **BigO-Hunter working fork.** The org's working copy of [Anchen-AI4Math/average-sensitivity-lean](https://github.com/Anchen-AI4Math/average-sensitivity-lean) — not merely a reference mirror: the org **sharpened the bound to AS ≤ (18807273/5000000)·d·√n = 3.7614546·d·√n** (upstream: 1881/500 = 3.762), machine-verified end to end. See "Org improvements" below. The upstream README body is retained unchanged as provenance; this copy's LICENSE is the Copy-Free/Stays-Free (CFSF) License — see [LICENSE](LICENSE) ([github.com/darkhipo/cfsf](https://github.com/darkhipo/cfsf)) (upstream's own Apache-2.0 remains as published — see [NOTICE](NOTICE.md)).
+
+## Org improvements (this fork)
+
+- **Sharpened universal coefficient: 3.7614546** (`18807273/5000000`), commit `9602aafd` (2026-10-25, "charged coupling + sharp tail"). The charged finite coupling (`AverageSensitivity/RefinedCoupling.lean`) charges the `a²` slack only to the charged mass, killing the small-n wall; `AverageSensitivity/MADMonotone.lean` carries the sharp-tail monotonicity machinery. Kernel-checked, standard axioms only.
+- **Exported board candidate:** [`Submission.lean`](Submission.lean) now exports `Race.bound : BigOSpeedrun.AverageSensitivity.Bound (18807273/5000000 : ℚ)` (the upstream body below describes the original `1881/500` candidate; regenerate with `python prepare_bigo.py`).
+- **Status:** working fork / active improvement lane for the average-sensitivity board. Pins: Lean **4.33.1**, Mathlib **0df444a3** (upstream's pins — distinct from the campaign's v4.34.1/d13f23b7 family).
+- **Next steps:** upstream the sharpening to Anchen-AI4Math; bind the receipt to the board row (trusted-statement route: bigospeedrun/verifier PR #15, maintainer review pending).
+- **Reproduction:** `lake update && lake exe cache get && lake build` (details in the upstream body below).
 
 # Average sensitivity: a Lean proof with coefficient 3.762
 
