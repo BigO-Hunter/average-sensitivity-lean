@@ -1,7 +1,7 @@
 {
   "entry_point": "Race.bound",
-  "target": "BigOSpeedrun.AverageSensitivity.Bound (18807273/5000000 : \u211a)",
-  "bound": "18807273/5000000",
+  "target": "BigOSpeedrun.AverageSensitivity.Bound (90295/28292 : \u211a)",
+  "bound": "90295/28292",
   "status": "candidate-for-proposed-target-not-yet-enabled-by-Big-O",
   "modules": [
     {
@@ -125,6 +125,14 @@
       "path": "AverageSensitivity/Multilinearization.lean"
     },
     {
+      "name": "AverageSensitivity.WallisMAD",
+      "path": "AverageSensitivity/WallisMAD.lean"
+    },
+    {
+      "name": "AverageSensitivity.WallisAssembly",
+      "path": "AverageSensitivity/WallisAssembly.lean"
+    },
+    {
       "name": "BigOStatement",
       "path": "Platform/bigo_Statement.lean"
     }
@@ -162,10 +170,13 @@
     "Mathlib.Algebra.Order.BigOperators.Group.Finset",
     "Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional",
     "Mathlib.LinearAlgebra.Dimension.Constructions",
-    "Mathlib.Data.Nat.Choose.Central"
+    "Mathlib.Data.Nat.Choose.Central",
+    "Mathlib.Analysis.Real.Pi.Wallis",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Topology.Order.MonotoneConvergence"
   ],
-  "sha256": "68a0f0eeaeb0447018468237bb1c2777712674d1b8558c3bf5a4597c46347391",
-  "byte_count": 239462,
+  "sha256": "3d16c5085f3c9e9063a20ee736240c03939360f32bf03beda7eff353c74d0978",
+  "byte_count": 306033,
   "toolchain": "leanprover/lean4:v4.33.1",
   "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474"
 }

@@ -1,16 +1,18 @@
 name: Lean proof
 on:
   push:
-    branches: [main]
+    branches: [main, sharpen-90295-28292]
   pull_request:
   workflow_dispatch:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6 # v1
         with:
           auto-config: false
           build: true
